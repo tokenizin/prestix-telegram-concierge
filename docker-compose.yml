@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  prestix-telegram-concierge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prestix-telegram-concierge
+    restart: unless-stopped
+    environment:
+      - PRESTIX_BOT_SERVICE_TOKEN=${PRESTIX_BOT_SERVICE_TOKEN}
+      - PRESTIX_BOT_BASE_URL=${PRESTIX_BOT_BASE_URL:-https://prestix.vip}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('https://prestix.vip/api/health')"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
